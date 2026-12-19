@@ -274,7 +274,7 @@ void menuHapus(listParent &Lp, listChild &Lc, listRelasi &Lr, BST &T) {
             tampilDaftarBahanRingkas(Lc);
             string id;
             cout << "Masukkan ID Bahan yang akan dihapus: ";
-            getline(cin, id);
+            cin >> id;
 
             adrChild c = nullptr;
             deleteChild(Lc, Lr, id, c);
