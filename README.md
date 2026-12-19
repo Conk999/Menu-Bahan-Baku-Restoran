@@ -4,7 +4,7 @@ Aplikasi konsol berbasis **C++** untuk mengelola menu masakan dan bahan baku res
 
 Satu menu bisa memakai banyak bahan baku, dan satu bahan baku bisa dipakai di banyak menu. Hubungan *many-to-many* ini dimodelkan dengan **Multi Linked List (MLL)**, sedangkan data menu juga disimpan di **Binary Search Tree (BST)** dengan key nama menu.
 
-> **Status:** 🚧 masih dalam pengerjaan.
+> **Status:** ✅ selesai. Seluruh fungsionalitas umum dan khusus sudah dikerjakan.
 
 ---
 
@@ -17,6 +17,8 @@ Restoran perlu tahu harga modal setiap menu, stok bahan yang tersisa, dan menu m
 - Mengecek menu yang habis atau tidak bisa dipesan berdasarkan sisa stok.
 - Menampilkan menu yang paling sering terjual.
 
+Saat dijalankan, program langsung terisi **data dummy**: 5 menu, 9 bahan baku, dan 14 relasi resep, sehingga semua fitur bisa langsung dicoba.
+
 ---
 
 ## 🧱 Struktur Data
@@ -25,11 +27,11 @@ Restoran perlu tahu harga modal setiap menu, stok bahan yang tersisa, dan menu m
 
 | Elemen | Isi |
 |---|---|
-| **Parent** (Menu) | nomor menu, nama menu, kategori, harga jual |
-| **Child** (Bahan Baku) | id bahan, nama bahan, satuan, stok, tanggal expired, + satu field tambahan untuk harga bahan |
-| **Relasi** (list terpisah) | takaran (satuan), jumlah |
+| **Parent** (Menu) | `nomorMenu`, `namaMenu`, `kategori`, `hargaMenu` |
+| **Child** (Bahan Baku) | `idBahan`, `namaBahan`, `satuan`, `stok`, `tanggalExpired`, `hargaBeli` |
+| **Relasi** (list terpisah) | `takaran` (satuan), `jumlah` |
 
-Elemen relasi menyimpan pointer ke parent dan child sehingga satu menu bisa terhubung ke banyak bahan dan sebaliknya.
+Elemen relasi menyimpan pointer ke parent dan child sehingga satu menu bisa terhubung ke banyak bahan dan sebaliknya. `addRelasi` menyisipkan relasi baru setelah relasi terakhir milik parent yang sama, sehingga resep satu menu tetap berkelompok.
 
 ```
 listParent  ──►  [Menu A] ──► [Menu B] ──► ...
@@ -41,34 +43,46 @@ listChild   ──►  [Bahan 1] ──► [Bahan 2] ──► ...
 
 ### 2. Binary Search Tree (BST)
 
-Menyimpan data menu dengan **key = nama menu**.
+Menyimpan data menu dengan **key = nama menu** (urutan alfabet), dikerjakan secara **rekursif**. Setiap node berisi `namaMenu`, `jumlahTerjual`, dan pointer `menu` ke elemen parent di MLL, sehingga hasil pencarian nama langsung menunjuk ke data menu beserta resepnya. Nama menu yang sama tidak bisa dimasukkan dua kali.
 
 ---
 
 ## ⚙️ Fitur
 
 ### Fungsionalitas khusus (Topik 14)
-- [ ] Menjumlahkan harga beli setiap bahan baku sesuai takaran resep
-- [ ] Mengurangi stok bahan baku otomatis saat transaksi penjualan satu porsi menu
-- [ ] Mengecek menu yang habis / tidak bisa dipesan berdasarkan sisa stok
-- [ ] Menampilkan menu yang paling sering terjual
+- [x] Menjumlahkan harga beli setiap bahan baku sesuai takaran resep (`hitungHargaMenu`)
+- [x] Mengurangi stok bahan baku otomatis saat transaksi penjualan satu porsi menu (`jualMenu`)
+- [x] Mengecek menu yang habis / tidak bisa dipesan berdasarkan sisa stok (`showMenuHabis`)
+- [x] Menampilkan menu yang paling sering terjual (`showMenuTerlaris`)
 
 ### Fungsionalitas umum MLL
-- [ ] Insert, delete, dan search untuk parent, child, dan relasi
-- [ ] Menampilkan seluruh parent beserta child-nya, dan seluruh child beserta parent-nya
-- [ ] Menghitung jumlah child dari parent tertentu dan jumlah parent dari child tertentu
+- [x] Insert, delete, dan search untuk parent, child, dan relasi
+- [x] Menampilkan seluruh parent beserta child-nya, dan seluruh child beserta parent-nya
+- [x] Menghitung jumlah child dari parent tertentu dan jumlah parent dari child tertentu
 
 ### Fungsionalitas umum BST
-- [ ] Insert node berdasarkan key
-- [ ] Mencari node berdasarkan key
-- [ ] Menghapus node (kasus daun, satu anak, dua anak)
-- [ ] Traversal in-order, pre-order, dan post-order
-- [ ] Menampilkan nilai minimum, maksimum, tinggi pohon, dan jumlah node
+- [x] Insert node berdasarkan key
+- [x] Mencari node berdasarkan key
+- [x] Menghapus node (kasus daun, satu anak, dua anak)
+- [x] Traversal in-order, pre-order, dan post-order
+- [x] Menampilkan nilai minimum, maksimum, tinggi pohon, dan jumlah node
 
 ### Fitur tambahan (opsional)
-- [ ] Peringatan stok di bawah batas minimum
+- [x] Peringatan stok di bawah batas minimum (`showStokMinimum`)
 - [ ] Laporan penjualan menu per periode
 - [ ] Mengaitkan tren penjualan menu dengan takaran bahan bakunya
+
+---
+
+## 🕹️ Menu Program
+
+| No | Menu | Isi |
+|---|---|---|
+| 1 | Tambah Data | menu, bahan baku, resep (nomor menu, nama menu, dan ID bahan harus unik) |
+| 2 | Hapus Data | menu (beserta relasi dan node BST), bahan baku (beserta relasi), satu relasi |
+| 3 | Tampilkan & Hitung Data MLL | tampil menu dan bahan, cek relasi, `countChild`, `countParent` |
+| 4 | Pencarian & Informasi BST | cari menu, tiga traversal, statistik pohon |
+| 5 | Transaksi & Analisis Restoran | jual 1 porsi, harga pokok dan margin, menu habis, menu terlaris, stok minimum |
 
 ---
 
@@ -77,7 +91,15 @@ Menyimpan data menu dengan **key = nama menu**.
 - ADT dasar list tidak boleh dimodifikasi.
 - Tidak boleh ada `break` / `return` di dalam perulangan.
 - Semua subprogram berparameter (tanpa variabel global) dan dilengkapi **I.S. / F.S.**
-- Library yang dipakai hanya untuk I/O, string, boolean, dan random number.
+- Library yang dipakai hanya untuk I/O, string, boolean, dan random number (project ini hanya memakai `iostream` dan `string`).
+
+---
+
+## ⚠️ Catatan Penggunaan
+
+- Pilihan menu diisi dengan **angka**. Jangan mengetik huruf pada pilihan menu, karena input non-angka belum divalidasi.
+- Nama menu dan bahan dibaca dengan `cin >>`, jadi **tidak boleh mengandung spasi**. Gunakan garis bawah, misalnya `Nasi_Goreng`.
+- Pencarian nama menu membedakan huruf besar dan kecil.
 
 ---
 
@@ -85,9 +107,9 @@ Menyimpan data menu dengan **key = nama menu**.
 
 ```
 Tubes/
-├── Tubes.h      # Deklarasi struct, tipe, dan prototype fungsi
-├── Tubes.cpp    # Implementasi fungsi
-├── main.cpp     # Program utama / menu
+├── Tubes.h      # Deklarasi struct, tipe, dan prototype fungsi (lengkap dengan I.S. / F.S.)
+├── Tubes.cpp    # Implementasi MLL, BST, dan fungsi fitur khusus
+├── main.cpp     # Program utama, menu, dan data dummy
 └── Tubes.cbp    # File project Code::Blocks
 ```
 
@@ -113,8 +135,9 @@ Tubes.exe        # Windows
 
 | Nama | NIM |
 |---|---|
-| _mochammad dzikri abbas_ | _103012500052_ |
-| _Fauzan Yusuf Habibie_ | _103012500302_ |
+| Mochammad Dzikri Abbas | 103012500052 |
+| Fauzan Yusuf Habibie | 103012500302 |
 
 **Mata kuliah:** Struktur Data
+**Program studi:** S1 Informatika, Fakultas Informatika
 **Kampus:** Telkom University
